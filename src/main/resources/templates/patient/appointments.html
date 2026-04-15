@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Appointments - HMS</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/patient.css}">
+</head>
+<body>
+
+    <nav class="patient-navbar">
+        <div class="patient-navbar-left">
+            <div class="patient-brand">
+                <div class="patient-brand-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg"
+                         viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="2">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                        <path d="M9 12h6M12 9v6"/>
+                    </svg>
+                </div>
+                <div>
+                    <p class="patient-brand-name">
+                        Hospital Management System
+                    </p>
+                    <p class="patient-brand-sub">
+                        <span th:text="${patient.firstName}
+                                       + ' '
+                                       + ${patient.lastName}">
+                        </span>
+                        •
+                        <span class="patient-role-badge">
+                            Patient
+                        </span>
+                    </p>
+                </div>
+            </div>
+        </div>
+        <div style="display:flex;
+                    align-items:center;
+                    gap:10px">
+            <button onclick="showPatientResetModal()"
+                    class="patient-reset-btn">
+                <svg xmlns="http://www.w3.org/2000/svg"
+                     viewBox="0 0 24 24" fill="none"
+                     stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="11" width="18"
+                          height="11" rx="2" ry="2"/>
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                </svg>
+                Reset Password
+            </button>
+            <a th:href="@{/logout}" class="patient-logout">
+                <svg xmlns="http://www.w3.org/2000/svg"
+                     viewBox="0 0 24 24" fill="none"
+                     stroke="currentColor" stroke-width="2">
+                    <path d="M9 21H5a2 2 0 0 1-2-2V5
+                             a2 2 0 0 1 2-2h4"/>
+                    <polyline points="16 17 21 12 16 7"/>
+                    <line x1="21" y1="12" x2="3" y2="12"/>
+                </svg>
+                Logout
+            </a>
+        </div>
+    </nav>
+
+    <div class="patient-nav-tabs">
+        <a th:href="@{/patient/dashboard}"
+           class="patient-nav-tab">
+            <svg xmlns="http://www.w3.org/2000/svg"
+                 viewBox="0 0 24 24" fill="none"
+                 stroke="currentColor" stroke-width="2">
+                <rect x="3" y="3" width="7" height="7"/>
+                <rect x="14" y="3" width="7" height="7"/>
+                <rect x="14" y="14" width="7" height="7"/>
+                <rect x="3" y="14" width="7" height="7"/>
+            </svg>
+            Dashboard
+        </a>
+        <a th:href="@{/patient/appointments}"
+           class="patient-nav-tab active">
+            <svg xmlns="http://www.w3.org/2000/svg"
+                 viewBox="0 0 24 24" fill="none"
+                 stroke="currentColor" stroke-width="2">
+                <rect x="3" y="4" width="18" height="18"
+                      rx="2" ry="2"/>
+                <line x1="16" y1="2" x2="16" y2="6"/>
+                <line x1="8" y1="2" x2="8" y2="6"/>
+                <line x1="3" y1="10" x2="21" y2="10"/>
+            </svg>
+            My Appointments
+        </a>
+        <a th:href="@{/patient/care-team}"
+           class="patient-nav-tab">
+            <svg xmlns="http://www.w3.org/2000/svg"
+                 viewBox="0 0 24 24" fill="none"
+                 stroke="currentColor" stroke-width="2">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5
+                         a4 4 0 0 0-4 4v2"/>
+                <circle cx="9" cy="7" r="4"/>
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+            </svg>
+            My Care Team
+        </a>
+        <a th:href="@{/patient/diagnosis}"
+           class="patient-nav-tab">
+            <svg xmlns="http://www.w3.org/2000/svg"
+                 viewBox="0 0 24 24" fill="none"
+                 stroke="currentColor" stroke-width="2">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16
+                         a2 2 0 0 0 2 2h12a2 2 0 0 0
+                         2-2V8z"/>
+                <polyline points="14 2 14 8 20 8"/>
+            </svg>
+            My Diagnosis
+        </a>
+    </div>
+
+    <div class="patient-main">
+
+        <div class="patient-page-header"
+             style="display:flex; align-items:center;
+                    justify-content:space-between">
+            <div>
+                <h1 class="patient-page-title">
+                    My Appointments
+                </h1>
+                <p class="patient-page-subtitle"
+                   th:text="${appointments.size()}
+                            + ' appointment(s)'">
+                </p>
+            </div>
+            <button class="patient-btn-primary"
+                    onclick="showBookModal()">
+                <svg xmlns="http://www.w3.org/2000/svg"
+                     viewBox="0 0 24 24" fill="none"
+                     stroke="currentColor" stroke-width="2">
+                    <line x1="12" y1="5" x2="12" y2="19"/>
+                    <line x1="5" y1="12" x2="19" y2="12"/>
+                </svg>
+                Create New Appointment
+            </button>
+        </div>
+
+        <div th:if="${success}"
+             class="patient-alert success">
+            <span th:text="${success}"></span>
+        </div>
+        <div th:if="${error}"
+             class="patient-alert error">
+            <span th:text="${error}"></span>
+        </div>
+
+        <div th:if="${appointments.empty}"
+             class="patient-empty-page">
+            <svg xmlns="http://www.w3.org/2000/svg"
+                 viewBox="0 0 24 24" fill="none"
+                 stroke="currentColor" stroke-width="2">
+                <rect x="3" y="4" width="18" height="18"
+                      rx="2" ry="2"/>
+                <line x1="16" y1="2" x2="16" y2="6"/>
+                <line x1="8" y1="2" x2="8" y2="6"/>
+                <line x1="3" y1="10" x2="21" y2="10"/>
+            </svg>
+            <p>No appointments yet</p>
+            <button class="patient-btn-primary"
+                    onclick="showBookModal()">
+                Book Your First Appointment
+            </button>
+        </div>
+
+        <div th:if="${!appointments.empty}">
+            <div th:each="apt : ${appointments}"
+                 class="apt-card">
+                <div class="apt-card-top">
+                    <div class="apt-card-title-row">
+                        <svg xmlns="http://www.w3.org/2000/svg"
+                             viewBox="0 0 24 24" fill="none"
+                             stroke="currentColor"
+                             stroke-width="2">
+                            <rect x="3" y="4" width="18"
+                                  height="18" rx="2" ry="2"/>
+                            <line x1="16" y1="2"
+                                  x2="16" y2="6"/>
+                            <line x1="8" y1="2"
+                                  x2="8" y2="6"/>
+                            <line x1="3" y1="10"
+                                  x2="21" y2="10"/>
+                        </svg>
+                        <h3 class="apt-title"
+                            th:text="${apt.title}">
+                        </h3>
+                        <span class="appointment-badge"
+                              th:classappend="${apt.status.name() == 'SCHEDULED'} ? ' scheduled' : (${apt.status.name() == 'COMPLETED'} ? ' completed' : ' cancelled')"
+                              th:text="${apt.status.name().toLowerCase()}">
+                        </span>
+                    </div>
+                    <form th:if="${apt.status.name() == 'SCHEDULED'}"
+                          th:action="@{/patient/appointments/{id}/cancel(id=${apt.id})}"
+                          method="post">
+                        <input type="hidden"
+                               th:name="${_csrf.parameterName}"
+                               th:value="${_csrf.token}"/>
+                        <button type="submit"
+                                class="apt-cancel-btn"
+                                th:classappend="${apt.appointmentDate.isBefore(T(java.time.LocalDate).now()) or (apt.appointmentDate.isEqual(T(java.time.LocalDate).now()) and apt.appointmentTime != null and apt.appointmentTime.isBefore(T(java.time.LocalTime).now()))} ? ' disabled' : ''"
+                                th:disabled="${apt.appointmentDate.isBefore(T(java.time.LocalDate).now()) or (apt.appointmentDate.isEqual(T(java.time.LocalDate).now()) and apt.appointmentTime != null and apt.appointmentTime.isBefore(T(java.time.LocalTime).now()))}">
+                            Cancel Appointment
+                        </button>
+                    </form>
+                </div>
+
+                <div class="apt-details-grid">
+                    <div class="apt-detail">
+                        <p class="apt-detail-label">Patient</p>
+                        <p class="apt-detail-value"
+                           th:text="${apt.patient.firstName}
+                                    + ' '
+                                    + ${apt.patient.lastName}">
+                        </p>
+                    </div>
+                    <div class="apt-detail">
+                        <p class="apt-detail-label">Doctor</p>
+                        <p class="apt-detail-value"
+                           th:text="${apt.doctor != null}
+                                    ? 'Dr. ' + ${apt.doctor.fullName}
+                                    : 'Pending assignment'">
+                        </p>
+                    </div>
+                    <div class="apt-detail">
+                        <p class="apt-detail-label">Date</p>
+                        <p class="apt-detail-value"
+                           th:text="${apt.appointmentDate}">
+                        </p>
+                    </div>
+                    <div class="apt-detail">
+                        <p class="apt-detail-label">Time</p>
+                        <p class="apt-detail-value"
+                           th:text="${apt.appointmentTime}">
+                        </p>
+                    </div>
+                </div>
+
+                <div th:if="${apt.notes != null
+                             and !apt.notes.isEmpty()}"
+                     class="apt-notes">
+                    <p th:text="${apt.notes}"></p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Book Modal -->
+    <div id="bookModal" class="patient-modal"
+         style="display:none">
+        <div class="patient-modal-content">
+            <div class="patient-modal-header">
+                <h3>Create New Appointment</h3>
+                <button onclick="hideBookModal()"
+                        class="patient-modal-close">✕</button>
+            </div>
+            <form th:action="@{/patient/appointments/book}"
+                  method="post">
+                <input type="hidden"
+                       th:name="${_csrf.parameterName}"
+                       th:value="${_csrf.token}"/>
+                <div class="patient-modal-body">
+                    <div class="patient-form-grid">
+                        <div class="patient-form-group">
+                            <label>Appointment Date *</label>
+                            <input type="date"
+                                   name="appointmentDate"
+                                   required/>
+                        </div>
+                        <div class="patient-form-group">
+                            <label>Appointment Time *</label>
+                            <input type="time"
+                                   name="appointmentTime"
+                                   required/>
+                        </div>
+                        <div class="patient-form-group">
+                            <label>Department *</label>
+                            <select id="specialtySelect"
+                                    onchange="loadDoctors()"
+                                    required>
+                                <option value="">
+                                    Select department
+                                </option>
+                                <option
+                                    th:each="spec : ${specialties}"
+                                    th:value="${spec}"
+                                    th:text="${spec}">
+                                </option>
+                            </select>
+                        </div>
+                        <div class="patient-form-group">
+                            <label>Consultant Doctor *</label>
+                            <select id="doctorSelect"
+                                    name="doctorId"
+                                    required>
+                                <option value="">
+                                    Select department first
+                                </option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="patient-form-group"
+                         style="margin-top:16px">
+                        <label>Reason for Visit *</label>
+                        <textarea name="title"
+                                  rows="3"
+                                  placeholder="Describe your symptoms or reason..."
+                                  required
+                                  style="width:100%;
+                                         padding:10px 14px;
+                                         border:1.5px solid #e2e8f0;
+                                         border-radius:8px;
+                                         font-family:'DM Sans',sans-serif;
+                                         font-size:0.875rem;
+                                         resize:vertical;
+                                         outline:none">
+                        </textarea>
+                    </div>
+                    <div class="apt-note-box">
+                        <svg xmlns="http://www.w3.org/2000/svg"
+                             viewBox="0 0 24 24" fill="none"
+                             stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"/>
+                            <line x1="12" y1="8" x2="12" y2="12"/>
+                            <line x1="12" y1="16"
+                                  x2="12.01" y2="16"/>
+                        </svg>
+                        <p>Your appointment request will be
+                           reviewed and confirmed by the
+                           medical team.</p>
+                    </div>
+                </div>
+                <div class="patient-modal-buttons">
+                    <button type="submit"
+                            class="patient-btn-primary">
+                        Create Appointment
+                    </button>
+                    <button type="button"
+                            onclick="hideBookModal()"
+                            class="patient-btn-secondary">
+                        Cancel
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Reset Password Modal -->
+    <div id="patientResetModal"
+         class="patient-modal"
+         style="display:none">
+        <div class="patient-modal-content"
+             style="max-width:440px">
+            <div class="patient-modal-header">
+                <h3>Reset Password</h3>
+                <button onclick="hidePatientResetModal()"
+                        class="patient-modal-close">✕</button>
+            </div>
+            <div th:if="${passwordSuccess}"
+                 class="patient-alert success"
+                 style="margin:16px 24px 0">
+                <span th:text="${passwordSuccess}"></span>
+            </div>
+            <div th:if="${passwordError}"
+                 class="patient-alert error"
+                 style="margin:16px 24px 0">
+                <span th:text="${passwordError}"></span>
+            </div>
+            <form th:action="@{/patient/reset-password}"
+                  method="post">
+                <input type="hidden"
+                       th:name="${_csrf.parameterName}"
+                       th:value="${_csrf.token}"/>
+                <div class="patient-modal-body">
+                    <div class="patient-form-group"
+                         style="margin-bottom:14px">
+                        <label>Current Password *</label>
+                        <input type="password"
+                               name="currentPassword"
+                               placeholder="Enter current password"
+                               required/>
+                    </div>
+                    <div class="patient-form-group"
+                         style="margin-bottom:14px">
+                        <label>New Password *</label>
+                        <input type="password"
+                               name="newPassword"
+                               placeholder="Enter new password"
+                               required minlength="6"/>
+                    </div>
+                    <div class="patient-form-group">
+                        <label>Confirm New Password *</label>
+                        <input type="password"
+                               id="patientConfirmPwd"
+                               placeholder="Confirm new password"
+                               required minlength="6"
+                               oninput="checkPatientPasswords()"/>
+                        <p id="patientPwdMsg"
+                           style="font-size:0.8rem;
+                                  margin-top:4px"></p>
+                    </div>
+                </div>
+                <div class="patient-modal-buttons">
+                    <button type="submit"
+                            id="patientResetBtn"
+                            class="patient-btn-primary">
+                        Update Password
+                    </button>
+                    <button type="button"
+                            onclick="hidePatientResetModal()"
+                            class="patient-btn-secondary">
+                        Cancel
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function showBookModal() {
+            document.getElementById('bookModal')
+                .style.display = 'flex';
+        }
+        function hideBookModal() {
+            document.getElementById('bookModal')
+                .style.display = 'none';
+        }
+        function loadDoctors() {
+            const specialty = document
+                .getElementById('specialtySelect').value;
+            const doctorSelect = document
+                .getElementById('doctorSelect');
+            if (!specialty) {
+                doctorSelect.innerHTML =
+                    '<option value="">Select department first</option>';
+                return;
+            }
+            doctorSelect.innerHTML =
+                '<option value="">Loading...</option>';
+            fetch(`/patient/appointments/doctors-by-specialty/${specialty}`)
+                .then(r => r.json())
+                .then(doctors => {
+                    if (doctors.length === 0) {
+                        doctorSelect.innerHTML =
+                            '<option value="">No consultants available</option>';
+                        return;
+                    }
+                    doctorSelect.innerHTML =
+                        '<option value="">Select a doctor</option>';
+                    doctors.forEach(d => {
+                        doctorSelect.innerHTML +=
+                            `<option value="${d.id}">Dr. ${d.fullName}</option>`;
+                    });
+                });
+        }
+        function showPatientResetModal() {
+            document.getElementById('patientResetModal')
+                .style.display = 'flex';
+        }
+        function hidePatientResetModal() {
+            document.getElementById('patientResetModal')
+                .style.display = 'none';
+        }
+        function checkPatientPasswords() {
+            const newPwd = document.querySelector(
+                'input[name="newPassword"]').value;
+            const confirmPwd = document.getElementById(
+                'patientConfirmPwd').value;
+            const msg = document.getElementById(
+                'patientPwdMsg');
+            const btn = document.getElementById(
+                'patientResetBtn');
+            if (confirmPwd.length === 0) {
+                msg.textContent = '';
+                return;
+            }
+            if (newPwd === confirmPwd) {
+                msg.textContent = '✓ Passwords match';
+                msg.style.color = '#16a34a';
+                btn.disabled = false;
+                btn.style.opacity = '1';
+            } else {
+                msg.textContent = '✗ Passwords do not match';
+                msg.style.color = '#dc2626';
+                btn.disabled = true;
+                btn.style.opacity = '0.5';
+            }
+        }
+        window.addEventListener('DOMContentLoaded', () => {
+            const modal = document.getElementById(
+                'patientResetModal');
+            if (modal &&
+                    modal.querySelector('.patient-alert')) {
+                showPatientResetModal();
+            }
+        });
+    </script>
+
+</body>
+</html>

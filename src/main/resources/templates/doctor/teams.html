@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teams - HMS</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/doctor.css}">
+</head>
+<body>
+
+    <div th:replace="~{doctor/fragments/navbar :: navbar}"></div>
+
+    <div class="doctor-main">
+
+        <div class="doctor-page-header">
+            <div>
+                <h1 class="doctor-page-title">
+                    Team Management
+                </h1>
+                <p class="doctor-page-subtitle">
+                    Manage medical teams and their members
+                </p>
+            </div>
+        </div>
+
+        <div th:if="${teams.empty}"
+             class="doctor-empty">
+            <p>No teams found</p>
+        </div>
+
+        <div th:each="team : ${teams}"
+             class="doctor-team-card">
+            <div style="display:flex;
+                        align-items:center;
+                        justify-content:space-between;
+                        margin-bottom:4px">
+                <h3 class="doctor-team-name"
+                    th:text="${team.teamName}">
+                </h3>
+                <span class="doctor-badge valid">
+                    Valid
+                </span>
+            </div>
+            <p class="doctor-team-specialty"
+               th:text="${team.specialty}">
+            </p>
+
+            <!-- Consultants -->
+            <div class="doctor-team-section"
+                 th:if="${team.consultant != null}">
+                <p class="doctor-team-section-label">
+                    <svg xmlns="http://www.w3.org/2000/svg"
+                         viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="2">
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5
+                                 a4 4 0 0 0-4 4v2"/>
+                        <circle cx="9" cy="7" r="4"/>
+                        <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                    </svg>
+                    Consultants (1)
+                </p>
+                <div class="doctor-tag-list">
+                    <span class="doctor-tag green"
+                          th:text="'Dr. '
+                                   + ${team.consultant.fullName}">
+                    </span>
+                </div>
+            </div>
+
+            <!-- Junior Doctors -->
+            <div class="doctor-team-section"
+                 th:if="${!team.juniorDoctors.empty}">
+                <p class="doctor-team-section-label">
+                    <svg xmlns="http://www.w3.org/2000/svg"
+                         viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="2">
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5
+                                 a4 4 0 0 0-4 4v2"/>
+                        <circle cx="9" cy="7" r="4"/>
+                        <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                    </svg>
+                    Junior Doctors
+                    (<span th:text="${team.juniorDoctors.size()}"></span>)
+                </p>
+                <div class="doctor-tag-list">
+                    <span th:each="jr : ${team.juniorDoctors}"
+                          class="doctor-tag blue"
+                          th:text="'Dr. '
+                                   + ${jr.fullName}
+                                   + ' ('
+                                   + ${jr.grade}
+                                   + ')'">
+                    </span>
+                </div>
+            </div>
+
+            <!-- Assigned Wards -->
+            <div class="doctor-team-section"
+                 th:if="${!team.wards.empty}">
+                <p class="doctor-team-section-label">
+                    Assigned Wards
+                </p>
+                <div class="doctor-tag-list">
+                    <span th:each="ward : ${team.wards}"
+                          class="doctor-tag purple"
+                          th:text="${ward.wardName}">
+                    </span>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</body>
+</html>

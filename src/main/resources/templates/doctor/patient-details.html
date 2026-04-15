@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patient Details - HMS</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/doctor.css}">
+</head>
+<body>
+
+    <div th:replace="~{doctor/fragments/navbar :: navbar}"></div>
+
+    <div class="doctor-main">
+
+        <div class="doctor-page-header">
+            <div>
+                <h1 class="doctor-page-title"
+                    th:text="${patient.firstName}
+                             + ' '
+                             + ${patient.lastName}">
+                </h1>
+                <p class="doctor-page-subtitle"
+                   th:text="'MRN: '
+                            + ${patient.patientCode}">
+                </p>
+            </div>
+            <a th:href="@{/doctor/my-patients}"
+               class="doctor-btn-secondary">
+                ← Back to Patients
+            </a>
+        </div>
+
+        <!-- Patient Info Card -->
+        <div class="doctor-card"
+             style="margin-bottom:20px">
+            <div class="doctor-card-title">
+                <svg xmlns="http://www.w3.org/2000/svg"
+                     viewBox="0 0 24 24" fill="none"
+                     stroke="currentColor" stroke-width="2">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8
+                             a4 4 0 0 0-4 4v2"/>
+                    <circle cx="12" cy="7" r="4"/>
+                </svg>
+                Patient Information
+            </div>
+            <div style="display:grid;
+                        grid-template-columns:1fr 1fr;
+                        gap:20px">
+                <div>
+                    <p style="font-size:0.775rem;
+                              color:#94a3b8;
+                              margin-bottom:4px">
+                        Full Name
+                    </p>
+                    <p style="font-weight:600"
+                       th:text="${patient.firstName}
+                                + ' '
+                                + ${patient.lastName}">
+                    </p>
+                </div>
+                <div>
+                    <p style="font-size:0.775rem;
+                              color:#94a3b8;
+                              margin-bottom:4px">
+                        Age / Gender
+                    </p>
+                    <p style="font-weight:600"
+                       th:text="${patient.age}
+                                + ' / '
+                                + ${patient.gender}">
+                    </p>
+                </div>
+                <div>
+                    <p style="font-size:0.775rem;
+                              color:#94a3b8;
+                              margin-bottom:4px">
+                        Diagnosis
+                    </p>
+                    <p style="font-weight:600"
+                       th:text="${patient.diagnosis}">
+                    </p>
+                </div>
+                <div>
+                    <p style="font-size:0.775rem;
+                              color:#94a3b8;
+                              margin-bottom:4px">
+                        Admission Date
+                    </p>
+                    <p style="font-weight:600"
+                       th:text="${patient.admissionDate}">
+                    </p>
+                </div>
+                <div th:if="${patient.ward != null}">
+                    <p style="font-size:0.775rem;
+                              color:#94a3b8;
+                              margin-bottom:4px">
+                        Ward
+                    </p>
+                    <p style="font-weight:600"
+                       th:text="${patient.ward.wardName}">
+                    </p>
+                </div>
+                <div th:if="${patient.bed != null}">
+                    <p style="font-size:0.775rem;
+                              color:#94a3b8;
+                              margin-bottom:4px">
+                        Room &amp; Bed
+                    </p>
+                    <p style="font-weight:600"
+                       th:text="${patient.bed.room.roomNumber}
+                                + ', '
+                                + ${patient.bed.bedName}">
+                    </p>
+                </div>
+                <div th:if="${patient.team != null}">
+                    <p style="font-size:0.775rem;
+                              color:#94a3b8;
+                              margin-bottom:4px">
+                        Team
+                    </p>
+                    <p style="font-weight:600"
+                       th:text="${patient.team.teamName}">
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Treatment Notes -->
+        <div class="doctor-card">
+            <div class="doctor-card-title">
+                <svg xmlns="http://www.w3.org/2000/svg"
+                     viewBox="0 0 24 24" fill="none"
+                     stroke="currentColor" stroke-width="2">
+                    <path d="M9 5H7a2 2 0 0 0-2 2v12
+                             a2 2 0 0 0 2 2h10a2 2 0 0 0
+                             2-2V7a2 2 0 0 0-2-2h-2"/>
+                    <rect x="9" y="3" width="6"
+                          height="4" rx="2"/>
+                </svg>
+                Treatment Notes
+            </div>
+
+            <div th:if="${treatments.empty}"
+                 class="doctor-empty">
+                <p>No treatment notes yet</p>
+            </div>
+
+            <div th:each="t : ${treatments}"
+                 style="background:#f8fafc;
+                        border:1px solid #e2e8f0;
+                        border-radius:10px;
+                        padding:16px;
+                        margin-bottom:12px">
+                <div style="display:flex;
+                            justify-content:space-between;
+                            margin-bottom:8px">
+                    <p style="font-weight:600;
+                              font-size:0.9rem"
+                       th:text="'Dr. '
+                                + ${t.doctor.fullName}">
+                    </p>
+                    <span style="font-size:0.775rem;
+                                 color:#94a3b8"
+                          th:text="${t.treatmentDate}">
+                    </span>
+                </div>
+                <p th:if="${t.notes != null}"
+                   style="font-size:0.875rem;
+                          color:#475569;
+                          margin-bottom:8px"
+                   th:text="${t.notes}">
+                </p>
+                <p th:if="${t.medications != null}"
+                   style="font-size:0.8rem;
+                          color:#64748b">
+                    <strong>Medications:</strong>
+                    <span th:text="${t.medications}">
+                    </span>
+                </p>
+                <p th:if="${t.additionalInstructions != null}"
+                   style="font-size:0.8rem;
+                          color:#64748b">
+                    <strong>Instructions:</strong>
+                    <span th:text="${t.additionalInstructions}">
+                    </span>
+                </p>
+            </div>
+        </div>
+
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hospital Management System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/role-select.css}">
+</head>
+<body>
+
+    <div class="bg-blobs">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+    </div>
+
+    <div class="wrapper">
+        <div class="card">
+
+            <!-- Header -->
+            <div class="card-header">
+                <div class="icon-wrap">
+                    <svg xmlns="http://www.w3.org/2000/svg"
+                         viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="2">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                        <path d="M9 12h6M12 9v6"/>
+                    </svg>
+                </div>
+                <h1 class="system-title">Hospital Management<br><span>System</span></h1>
+                <p class="system-subtitle">Please select your role to continue</p>
+            </div>
+
+            <!-- Role Cards -->
+            <div class="roles-grid">
+
+                <!-- Admin -->
+                <a th:href="@{/login?role=ADMIN}" class="role-card admin">
+                    <div class="role-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg"
+                             viewBox="0 0 24 24" fill="none"
+                             stroke="currentColor" stroke-width="2">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                        </svg>
+                    </div>
+                    <p class="role-name">Administrator</p>
+                    <p class="role-desc">Manage patients, doctors and wards</p>
+                    <div class="role-arrow">
+                        <svg xmlns="http://www.w3.org/2000/svg"
+                             viewBox="0 0 24 24" fill="none"
+                             stroke="currentColor" stroke-width="2">
+                            <polyline points="9 18 15 12 9 6"/>
+                        </svg>
+                    </div>
+                </a>
+
+                <!-- Doctor -->
+                <a th:href="@{/login?role=DOCTOR}" class="role-card doctor">
+                    <div class="role-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg"
+                             viewBox="0 0 24 24" fill="none"
+                             stroke="currentColor" stroke-width="2">
+                            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+                        </svg>
+                    </div>
+                    <p class="role-name">Doctor</p>
+                    <p class="role-desc">View and manage your patients</p>
+                    <div class="role-arrow">
+                        <svg xmlns="http://www.w3.org/2000/svg"
+                             viewBox="0 0 24 24" fill="none"
+                             stroke="currentColor" stroke-width="2">
+                            <polyline points="9 18 15 12 9 6"/>
+                        </svg>
+                    </div>
+                </a>
+
+                <!-- Patient -->
+                <a th:href="@{/login?role=PATIENT}" class="role-card patient">
+                    <div class="role-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg"
+                             viewBox="0 0 24 24" fill="none"
+                             stroke="currentColor" stroke-width="2">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                            <circle cx="12" cy="7" r="4"/>
+                        </svg>
+                    </div>
+                    <p class="role-name">Patient</p>
+                    <p class="role-desc">View your records and appointments</p>
+                    <div class="role-arrow">
+                        <svg xmlns="http://www.w3.org/2000/svg"
+                             viewBox="0 0 24 24" fill="none"
+                             stroke="currentColor" stroke-width="2">
+                            <polyline points="9 18 15 12 9 6"/>
+                        </svg>
+                    </div>
+                </a>
+
+            </div>
+
+        </div>
+        <p class="footer-text">© 2026 Hospital Management System</p>
+    </div>
+
+    <script th:src="@{/js/role-select.js}"></script>
+</body>
+</html>

@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reports - HMS</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/doctor.css}">
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+</head>
+<body>
+
+    <div th:replace="~{doctor/fragments/navbar :: navbar}"></div>
+
+    <div class="doctor-main">
+
+        <div class="doctor-page-header">
+            <div>
+                <h1 class="doctor-page-title">
+                    Reports &amp; Analytics
+                </h1>
+                <p class="doctor-page-subtitle">
+                    Generate comprehensive reports
+                </p>
+            </div>
+        </div>
+
+        <!-- Report Type Selection -->
+        <div class="report-card">
+            <h3 class="report-section-title">
+                Select Report Type
+            </h3>
+            <div class="report-type-grid">
+                <div class="report-type-card active"
+                     id="typeWard"
+                     onclick="selectReport('ward')">
+                    <svg xmlns="http://www.w3.org/2000/svg"
+                         viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="2">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16
+                                 a2 2 0 0 0 2 2h12a2 2 0 0 0
+                                 2-2V8z"/>
+                        <polyline points="14 2 14 8 20 8"/>
+                    </svg>
+                    <p class="report-type-name">
+                        Ward Patient List
+                    </p>
+                    <p class="report-type-desc">
+                        Demographics by ward
+                    </p>
+                </div>
+                <div class="report-type-card"
+                     id="typeTeam"
+                     onclick="selectReport('team')">
+                    <svg xmlns="http://www.w3.org/2000/svg"
+                         viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="2">
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5
+                                 a4 4 0 0 0-4 4v2"/>
+                        <circle cx="9" cy="7" r="4"/>
+                        <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                    </svg>
+                    <p class="report-type-name">
+                        Team Care Summary
+                    </p>
+                    <p class="report-type-desc">
+                        Patient care by team
+                    </p>
+                </div>
+                <div class="report-type-card"
+                     id="typeDoctor"
+                     onclick="selectReport('doctor')">
+                    <svg xmlns="http://www.w3.org/2000/svg"
+                         viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="2">
+                        <path d="M9 5H7a2 2 0 0 0-2 2v12
+                                 a2 2 0 0 0 2 2h10a2 2 0 0 0
+                                 2-2V7a2 2 0 0 0-2-2h-2"/>
+                        <rect x="9" y="3" width="6"
+                              height="4" rx="2"/>
+                    </svg>
+                    <p class="report-type-name">
+                        Doctor Treatment Log
+                    </p>
+                    <p class="report-type-desc">
+                        Doctors per patient
+                    </p>
+                </div>
+            </div>
+
+            <div id="filterWard" class="report-filter">
+                <label>Select Ward</label>
+                <select id="wardSelect"
+                        onchange="loadWardReport()">
+                    <option value="">
+                        -- Select a ward --
+                    </option>
+                    <option th:each="ward : ${wards}"
+                            th:value="${ward.id}"
+                            th:text="${ward.wardName}
+                                     + ' ('
+                                     + ${ward.wardType}
+                                     + ')'">
+                    </option>
+                </select>
+            </div>
+
+            <div id="filterTeam"
+                 class="report-filter"
+                 style="display:none">
+                <label>Select Team</label>
+                <select id="teamSelect"
+                        onchange="loadTeamReport()">
+                    <option value="">
+                        -- Select a team --
+                    </option>
+                    <option th:each="team : ${teams}"
+                            th:value="${team.id}"
+                            th:text="${team.teamName}">
+                    </option>
+                </select>
+            </div>
+
+            <div id="filterDoctor"
+                 class="report-filter"
+                 style="display:none">
+                <label>Select Patient</label>
+                <select id="patientSelect"
+                        onchange="loadDoctorReport()">
+                    <option value="">
+                        -- Select a patient --
+                    </option>
+                    <option
+                        th:each="patient : ${patients}"
+                        th:value="${patient.id}"
+                        th:text="${patient.firstName}
+                                 + ' '
+                                 + ${patient.lastName}
+                                 + ' - '
+                                 + ${patient.patientCode}">
+                    </option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Report Results -->
+        <div class="report-card">
+            <div class="report-results-header">
+                <h3 class="report-section-title">
+                    Report Results
+                </h3>
+                <button class="doctor-btn-primary"
+                        id="exportBtn"
+                        onclick="exportCSV()">
+                    <svg xmlns="http://www.w3.org/2000/svg"
+                         viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="2">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5
+                                 a2 2 0 0 1-2-2v-4"/>
+                        <polyline points="7 10 12 15 17 10"/>
+                        <line x1="12" y1="15" x2="12" y2="3"/>
+                    </svg>
+                    Export CSV
+                </button>
+            </div>
+
+            <div id="reportEmpty" class="report-empty">
+                <svg xmlns="http://www.w3.org/2000/svg"
+                     viewBox="0 0 24 24" fill="none"
+                     stroke="currentColor" stroke-width="2">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16
+                             a2 2 0 0 0 2 2h12a2 2 0 0 0
+                             2-2V8z"/>
+                    <polyline points="14 2 14 8 20 8"/>
+                </svg>
+                <p id="reportEmptyText">
+                    Select a ward to view the report
+                </p>
+            </div>
+
+            <div id="reportTable" style="display:none">
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        let currentReport = 'ward';
+        let currentData = [];
+        let currentHeaders = [];
+
+        function selectReport(type) {
+            currentReport = type;
+            document.querySelectorAll(
+                '.report-type-card').forEach(c => {
+                c.classList.remove('active');
+            });
+            document.getElementById(
+                'type' + type.charAt(0).toUpperCase()
+                + type.slice(1))
+                .classList.add('active');
+            document.getElementById('filterWard')
+                .style.display =
+                type === 'ward' ? 'block' : 'none';
+            document.getElementById('filterTeam')
+                .style.display =
+                type === 'team' ? 'block' : 'none';
+            document.getElementById('filterDoctor')
+                .style.display =
+                type === 'doctor' ? 'block' : 'none';
+            document.getElementById('reportEmpty')
+                .style.display = 'flex';
+            document.getElementById('reportTable')
+                .style.display = 'none';
+            currentData = [];
+        }
+
+        function loadWardReport() {
+            const wardId = document.getElementById(
+                'wardSelect').value;
+            if (!wardId) return;
+            fetch(`/doctor/reports/ward-patients?wardId=${wardId}`)
+                .then(r => r.json())
+                .then(data => {
+                    currentData = data;
+                    currentHeaders = ['MRN', 'Name',
+                        'Age', 'Gender', 'Diagnosis',
+                        'Team', 'Admitted'];
+                    const wardName = document
+                        .getElementById('wardSelect')
+                        .selectedOptions[0].text;
+                    let html = `
+                        <div class="report-summary-bar">
+                            ${wardName} - ${data.length} Patient(s)
+                        </div>
+                        <table class="report-table">
+                            <thead><tr>
+                                <th>MRN</th><th>Name</th>
+                                <th>Age</th><th>Gender</th>
+                                <th>Diagnosis</th>
+                                <th>Team</th>
+                                <th>Admitted</th>
+                            </tr></thead><tbody>`;
+                    if (data.length === 0) {
+                        html += `<tr><td colspan="7"
+                            class="report-no-data">
+                            No patients</td></tr>`;
+                    } else {
+                        data.forEach(p => {
+                            html += `<tr>
+                                <td>${p.patientCode}</td>
+                                <td>${p.name}</td>
+                                <td>${p.age}</td>
+                                <td>${p.gender}</td>
+                                <td>${p.diagnosis}</td>
+                                <td>${p.team}</td>
+                                <td>${p.admissionDate}</td>
+                            </tr>`;
+                        });
+                    }
+                    html += `</tbody></table>`;
+                    showTable(html);
+                });
+        }
+
+        function loadTeamReport() {
+            const teamId = document.getElementById(
+                'teamSelect').value;
+            if (!teamId) return;
+            fetch(`/doctor/reports/team-summary?teamId=${teamId}`)
+                .then(r => r.json())
+                .then(data => {
+                    currentData = data.patients;
+                    currentHeaders = ['MRN', 'Name',
+                        'Diagnosis', 'Ward',
+                        'Treatments'];
+                    let html = `
+                        <div class="report-summary-bar">
+                            ${data.teamName} -
+                            ${data.patientCount} Patient(s)
+                        </div>
+                        <table class="report-table">
+                            <thead><tr>
+                                <th>MRN</th><th>Name</th>
+                                <th>Diagnosis</th>
+                                <th>Ward</th>
+                                <th>Treatments</th>
+                            </tr></thead><tbody>`;
+                    data.patients.forEach(p => {
+                        html += `<tr>
+                            <td>${p.patientCode}</td>
+                            <td>${p.name}</td>
+                            <td>${p.diagnosis}</td>
+                            <td>${p.ward}</td>
+                            <td>${p.treatments}</td>
+                        </tr>`;
+                    });
+                    html += `</tbody></table>`;
+                    showTable(html);
+                });
+        }
+
+        function loadDoctorReport() {
+            const patientId = document.getElementById(
+                'patientSelect').value;
+            if (!patientId) return;
+            fetch(`/doctor/reports/doctor-treatment?patientId=${patientId}`)
+                .then(r => r.json())
+                .then(data => {
+                    currentData = data.doctors;
+                    currentHeaders = ['Doctor Name',
+                        'Grade', 'Specialty',
+                        'Treatments'];
+                    let html = `
+                        <div class="report-summary-bar">
+                            Doctors Who Treated
+                            ${data.patientName}
+                        </div>
+                        <table class="report-table">
+                            <thead><tr>
+                                <th>Doctor Name</th>
+                                <th>Grade</th>
+                                <th>Specialty</th>
+                                <th>Treatments</th>
+                            </tr></thead><tbody>`;
+                    data.doctors.forEach(d => {
+                        html += `<tr>
+                            <td>${d.doctorName}</td>
+                            <td>${d.grade}</td>
+                            <td>${d.specialty}</td>
+                            <td>${d.treatments}</td>
+                        </tr>`;
+                    });
+                    html += `</tbody></table>`;
+                    showTable(html);
+                });
+        }
+
+        function showTable(html) {
+            document.getElementById('reportEmpty')
+                .style.display = 'none';
+            const table = document.getElementById(
+                'reportTable');
+            table.innerHTML = html;
+            table.style.display = 'block';
+        }
+
+        function exportCSV() {
+            if (!currentData || currentData.length === 0) {
+                alert('No data to export!');
+                return;
+            }
+            let csv = currentHeaders.join(',') + '\n';
+            if (currentReport === 'ward') {
+                currentData.forEach(row => {
+                    csv += [row.patientCode, row.name,
+                        row.age, row.gender,
+                        row.diagnosis, row.team,
+                        row.admissionDate]
+                        .join(',') + '\n';
+                });
+            } else if (currentReport === 'team') {
+                currentData.forEach(row => {
+                    csv += [row.patientCode, row.name,
+                        row.diagnosis, row.ward,
+                        row.treatments]
+                        .join(',') + '\n';
+                });
+            } else {
+                currentData.forEach(row => {
+                    csv += [row.doctorName, row.grade,
+                        row.specialty, row.treatments]
+                        .join(',') + '\n';
+                });
+            }
+            const blob = new Blob([csv],
+                { type: 'text/csv' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `report_${currentReport}_${new Date().toISOString().slice(0,10)}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+    </script>
+
+</body>
+</html>

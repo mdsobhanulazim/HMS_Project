@@ -1,0 +1,489 @@
+/* ---- Reset ---- */
+*, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+/* ---- Variables ---- */
+:root {
+    --primary: #2563eb;
+    --primary-dark: #1d4ed8;
+    --text-dark: #0f172a;
+    --text-mid: #475569;
+    --text-light: #94a3b8;
+    --border: #e2e8f0;
+    --bg: #e8f0fb;
+    --white: #ffffff;
+    --error: #dc2626;
+    --error-bg: #fef2f2;
+    --success: #16a34a;
+    --success-bg: #f0fdf4;
+    --shadow: 0 20px 60px rgba(15,23,42,0.12),
+              0 4px 16px rgba(15,23,42,0.06);
+}
+
+/* ---- Body ---- */
+body {
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    position: relative;
+    background-image: url('../images/BG_IMG.jpg');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+}
+
+/* Dark overlay */
+body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.5);
+    z-index: 1;
+}
+
+/* ---- Wrapper ---- */
+.login-wrapper {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    width: 100%;
+    padding: 24px 16px;
+}
+
+/* ---- Card ---- */
+.login-card {
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-radius: 24px;
+    box-shadow: var(--shadow);
+    padding: 40px 40px 32px;
+    width: 100%;
+    max-width: 440px;
+    animation: cardIn 0.5s cubic-bezier(0.34,1.56,0.64,1) both;
+    border: 1px solid rgba(255,255,255,0.6);
+}
+
+@keyframes cardIn {
+    from { opacity: 0; transform: translateY(28px) scale(0.97); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* ---- Header ---- */
+.card-header {
+    text-align: center;
+    margin-bottom: 28px;
+}
+
+.icon-wrap {
+    width: 64px;
+    height: 64px;
+    background: var(--primary);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 20px;
+    box-shadow: 0 8px 24px rgba(37,99,235,0.35);
+    animation: pulse 2.5s ease-in-out infinite;
+}
+
+.icon-wrap svg {
+    width: 30px;
+    height: 30px;
+    stroke: white;
+}
+
+@keyframes pulse {
+    0%, 100% { box-shadow: 0 8px 24px rgba(37,99,235,0.35); }
+    50%       { box-shadow: 0 8px 32px rgba(37,99,235,0.55),
+                            0 0 0 8px rgba(37,99,235,0.08); }
+}
+
+.system-title {
+    font-size: 1.65rem;
+    font-weight: 700;
+    color: var(--text-dark);
+    line-height: 1.3;
+    margin-bottom: 6px;
+}
+
+.system-subtitle {
+    font-size: 0.875rem;
+    color: var(--text-light);
+    font-weight: 400;
+    margin-bottom: 12px;
+}
+
+/* ---- Role Badge ---- */
+.role-badge {
+    display: inline-block;
+    padding: 4px 14px;
+    border-radius: 20px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    margin-top: 4px;
+}
+
+.role-badge.admin {
+    background: #eff6ff;
+    color: #2563eb;
+}
+
+.role-badge.doctor {
+    background: #f0fdf4;
+    color: #16a34a;
+}
+
+.role-badge.patient {
+    background: #fff7ed;
+    color: #ea580c;
+}
+
+/* ---- Alerts ---- */
+.alert {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px;
+    border-radius: 10px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    margin-bottom: 20px;
+}
+
+.alert svg {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+}
+
+.alert-error {
+    background: var(--error-bg);
+    color: var(--error);
+    border: 1px solid #fecaca;
+}
+
+.alert-success {
+    background: var(--success-bg);
+    color: var(--success);
+    border: 1px solid #bbf7d0;
+}
+
+/* ---- Form ---- */
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+label {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--text-dark);
+}
+
+/* ---- Input Wrap ---- */
+.input-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.input-icon {
+    position: absolute;
+    left: 14px;
+    width: 18px;
+    height: 18px;
+    color: var(--text-light);
+    pointer-events: none;
+    transition: color 0.2s;
+}
+
+.input-wrap:focus-within .input-icon {
+    color: var(--primary);
+}
+
+/* ---- Inputs ---- */
+input[type="text"],
+input[type="password"] {
+    width: 100%;
+    padding: 12px 44px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    color: var(--text-dark);
+    background: #f8fafc;
+    transition: border-color 0.2s,
+                box-shadow 0.2s,
+                background 0.2s;
+    outline: none;
+}
+
+input[type="text"]:focus,
+input[type="password"]:focus {
+    border-color: var(--primary);
+    background: var(--white);
+    box-shadow: 0 0 0 3px rgba(37,99,235,0.1);
+}
+
+input::placeholder {
+    color: var(--text-light);
+}
+
+/* ---- Toggle Password ---- */
+.toggle-password {
+    position: absolute;
+    right: 14px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--text-light);
+    padding: 4px;
+    display: flex;
+    align-items: center;
+    transition: color 0.2s;
+}
+
+.toggle-password:hover {
+    color: var(--primary);
+}
+
+.toggle-password svg {
+    width: 18px;
+    height: 18px;
+}
+
+/* ---- Sign In Button ---- */
+.btn-signin {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    padding: 13px;
+    background: var(--primary);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 4px;
+    transition: background 0.2s,
+                transform 0.15s,
+                box-shadow 0.2s;
+    box-shadow: 0 4px 14px rgba(37,99,235,0.3);
+}
+
+.btn-signin svg {
+    width: 20px;
+    height: 20px;
+}
+
+.btn-signin:hover {
+    background: var(--primary-dark);
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(37,99,235,0.4);
+}
+
+/* Doctor button - green */
+.btn-signin.doctor {
+    background: #16a34a;
+    box-shadow: 0 4px 14px rgba(22,163,74,0.3);
+}
+
+.btn-signin.doctor:hover {
+    background: #15803d;
+    box-shadow: 0 6px 20px rgba(22,163,74,0.4);
+}
+
+/* Patient button - purple */
+.btn-signin.patient {
+    background: #7c3aed;
+    box-shadow: 0 4px 14px rgba(124,58,237,0.3);
+}
+
+.btn-signin.patient:hover {
+    background: #6d28d9;
+    box-shadow: 0 6px 20px rgba(124,58,237,0.4);
+}
+
+.btn-signin:active {
+    transform: translateY(0);
+}
+
+/* ---- Back Link ---- */
+.back-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    color: var(--text-light);
+    text-decoration: none;
+    font-size: 0.875rem;
+    font-weight: 500;
+    transition: color 0.2s;
+    margin-top: 4px;
+}
+
+.back-link svg {
+    width: 16px;
+    height: 16px;
+}
+
+.back-link:hover {
+    color: var(--primary);
+}
+
+/* ---- Footer ---- */
+.footer-text {
+    font-size: 0.78rem;
+    color: rgba(255,255,255,0.8);
+    text-align: center;
+}
+
+/* ---- Responsive ---- */
+@media (max-width: 480px) {
+    .login-card {
+        padding: 32px 24px 24px;
+        border-radius: 20px;
+    }
+    .system-title {
+        font-size: 1.4rem;
+    }
+}
+
+/* Patient portal icon */
+.icon-wrap.patient {
+    background: #7c3aed;
+    box-shadow: 0 8px 24px rgba(124,58,237,0.35);
+}
+
+/* Patient toggle buttons */
+.patient-toggle {
+    display: flex;
+    gap: 0;
+    margin-bottom: 24px;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.toggle-btn {
+    flex: 1;
+    padding: 10px;
+    border: none;
+    background: #f8fafc;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: #94a3b8;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.toggle-btn.active {
+    background: #7c3aed;
+    color: white;
+}
+
+.toggle-btn:hover:not(.active) {
+    background: #f1f5f9;
+    color: #475569;
+}
+
+.register-hint {
+    font-size: 0.875rem;
+    color: #475569;
+    text-align: center;
+    line-height: 1.6;
+    margin-bottom: 8px;
+}
+
+/* Patient icon purple */
+.icon-wrap.patient {
+    background: #7c3aed;
+    box-shadow: 0 8px 24px rgba(124,58,237,0.35);
+}
+
+/* MRN display after registration */
+.mrn-display {
+    background: #f5f3ff;
+    border: 2px solid #7c3aed;
+    border-radius: 12px;
+    padding: 24px;
+    text-align: center;
+    margin: 20px 0;
+}
+
+.mrn-label {
+    font-size: 0.875rem;
+    color: #6b7280;
+    margin-bottom: 8px;
+}
+
+.mrn-value {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #7c3aed;
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+}
+
+.mrn-password {
+    font-size: 0.875rem;
+    color: #475569;
+}
+
+/* Select in input wrap */
+.input-wrap select {
+    width: 100%;
+    padding: 12px 44px;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    color: #0f172a;
+    background: #f8fafc;
+    outline: none;
+    appearance: none;
+    transition: border-color 0.2s;
+}
+
+.input-wrap select:focus {
+    border-color: #7c3aed;
+    background: white;
+    box-shadow: 0 0 0 3px rgba(124,58,237,0.1);
+}
+
+body {
+    overflow-y: auto !important;
+}
+
+.login-wrapper {
+    min-height: 100vh;
+    padding: 24px 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+}

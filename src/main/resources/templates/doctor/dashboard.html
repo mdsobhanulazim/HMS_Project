@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doctor Dashboard - HMS</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/doctor.css}">
+</head>
+<body>
+ 
+    <div th:replace="~{doctor/fragments/navbar :: navbar}"></div>
+ 
+    <div class="doctor-main">
+ 
+        <div class="doctor-page-header">
+            <div>
+                <h1 class="doctor-page-title">Dashboard</h1>
+                <p class="doctor-page-subtitle"
+                   th:text="'Welcome back, Dr. '
+                            + ${doctor.fullName}">
+                </p>
+            </div>
+        </div>
+ 
+        <div th:if="${passwordSuccess}"
+             class="doctor-alert success">
+            <span th:text="${passwordSuccess}"></span>
+        </div>
+        <div th:if="${passwordError}"
+             class="doctor-alert error">
+            <span th:text="${passwordError}"></span>
+        </div>
+ 
+        <!-- Summary Cards -->
+        <div class="doctor-summary-cards">
+            <div class="doctor-summary-card">
+                <div class="doctor-card-icon green">
+                    <svg xmlns="http://www.w3.org/2000/svg"
+                         viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="2">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8
+                                 a4 4 0 0 0-4 4v2"/>
+                        <circle cx="12" cy="7" r="4"/>
+                    </svg>
+                </div>
+                <div>
+                    <p class="doctor-card-value"
+                       th:text="${totalPatients}">0</p>
+                    <p class="doctor-card-label">
+                        Total Patients Assigned
+                    </p>
+                </div>
+            </div>
+            <div class="doctor-summary-card">
+                <div class="doctor-card-icon purple">
+                    <svg xmlns="http://www.w3.org/2000/svg"
+                         viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="2">
+                        <path d="M9 5H7a2 2 0 0 0-2 2v12
+                                 a2 2 0 0 0 2 2h10a2 2 0 0 0
+                                 2-2V7a2 2 0 0 0-2-2h-2"/>
+                        <rect x="9" y="3" width="6"
+                              height="4" rx="2"/>
+                    </svg>
+                </div>
+                <div>
+                    <p class="doctor-card-value"
+                       th:text="${totalWards}">0</p>
+                    <p class="doctor-card-label">
+                        Total Wards
+                    </p>
+                </div>
+            </div>
+            <div class="doctor-summary-card">
+                <div class="doctor-card-icon blue">
+                    <svg xmlns="http://www.w3.org/2000/svg"
+                         viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="2">
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5
+                                 a4 4 0 0 0-4 4v2"/>
+                        <circle cx="9" cy="7" r="4"/>
+                        <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                    </svg>
+                </div>
+                <div>
+                    <p class="doctor-card-value"
+                       th:text="${totalTeams}">0</p>
+                    <p class="doctor-card-label">
+                        Active Teams
+                    </p>
+                </div>
+            </div>
+            <div class="doctor-summary-card">
+                <div class="doctor-card-icon orange">
+                    <svg xmlns="http://www.w3.org/2000/svg"
+                         viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="2">
+                        <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+                    </svg>
+                </div>
+                <div>
+                    <p class="doctor-card-value"
+                       th:text="${todayTreatments}">0</p>
+                    <p class="doctor-card-label">
+                        Active Treatments Today
+                    </p>
+                </div>
+            </div>
+        </div>
+ 
+        <!-- Recent Activity - Full Width -->
+        <div class="doctor-card"
+             style="margin-bottom:24px">
+            <div class="doctor-card-title">
+                <svg xmlns="http://www.w3.org/2000/svg"
+                     viewBox="0 0 24 24" fill="none"
+                     stroke="currentColor" stroke-width="2">
+                    <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+                </svg>
+                Recent Activity
+            </div>
+ 
+            <div th:if="${recentActivity.empty}"
+                 class="doctor-empty">
+                <svg xmlns="http://www.w3.org/2000/svg"
+                     viewBox="0 0 24 24" fill="none"
+                     stroke="currentColor" stroke-width="2">
+                    <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+                </svg>
+                <p>No recent activity</p>
+            </div>
+ 
+            <div th:each="t : ${recentActivity}"
+                 class="doctor-activity-item">
+                <div class="doctor-activity-top">
+                    <p class="doctor-activity-title"
+                       th:text="${t.notes != null}
+                                ? t.notes.length() > 30
+                                  ? t.notes.substring(0, 30) + '...'
+                                  : t.notes
+                                : 'Treatment Recorded'">
+                    </p>
+                    <span class="doctor-activity-time"
+                          th:text="${t.treatedDate != null}
+                                   ? ${#temporals.format(
+                                       t.treatedDate,
+                                       'hh:mm a')}
+                                   : ''">
+                    </span>
+                </div>
+                <p class="doctor-activity-patient"
+                   th:text="'Patient: '
+                            + ${t.patient.firstName}
+                            + ' '
+                            + ${t.patient.lastName}">
+                </p>
+            </div>
+        </div>
+ 
+        <!-- My Patients Overview - Full Width -->
+        <div class="doctor-patients-overview">
+            <div class="doctor-card-title">
+                <svg xmlns="http://www.w3.org/2000/svg"
+                     viewBox="0 0 24 24" fill="none"
+                     stroke="currentColor" stroke-width="2">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5
+                             a4 4 0 0 0-4 4v2"/>
+                    <circle cx="9" cy="7" r="4"/>
+                    <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                </svg>
+                My Patients Overview
+            </div>
+ 
+            <div th:if="${patientOverview.empty}"
+                 class="doctor-empty">
+                <p>No patients assigned yet</p>
+            </div>
+ 
+            <div class="doctor-patients-grid"
+                 th:if="${!patientOverview.empty}">
+                <div th:each="p : ${patientOverview}"
+                     class="doctor-patient-mini-card">
+                    <p class="doctor-patient-mini-name"
+                       th:text="${p.firstName}
+                                + ' '
+                                + ${p.lastName}">
+                    </p>
+                    <p class="doctor-patient-mini-detail"
+                       th:text="'MRN: '
+                                + ${p.patientCode}">
+                    </p>
+                    <p class="doctor-patient-mini-detail"
+                       th:text="'Diagnosis: '
+                                + ${p.diagnosis}">
+                    </p>
+                    <p class="doctor-patient-mini-detail"
+                       th:if="${p.bed != null}"
+                       th:text="'Room: '
+                                + ${p.bed.room.roomNumber}
+                                + ', '
+                                + ${p.bed.bedName}">
+                    </p>
+                </div>
+            </div>
+        </div>
+ 
+    </div>
+ 
+</body>
+</html>

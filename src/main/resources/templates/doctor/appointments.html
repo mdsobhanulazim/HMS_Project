@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Appointments - HMS</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/doctor.css}">
+</head>
+<body>
+
+    <div th:replace="~{doctor/fragments/navbar :: navbar}"></div>
+
+    <div class="doctor-main">
+
+        <div class="doctor-page-header">
+            <div>
+                <h1 class="doctor-page-title">
+                    Appointments
+                </h1>
+                <p class="doctor-page-subtitle"
+                   th:text="${appointments.size()}
+                            + ' upcoming appointment(s)'">
+                </p>
+            </div>
+        </div>
+
+        <div th:if="${appointments.empty}"
+             class="doctor-empty">
+            <svg xmlns="http://www.w3.org/2000/svg"
+                 viewBox="0 0 24 24" fill="none"
+                 stroke="currentColor" stroke-width="2">
+                <rect x="3" y="4" width="18" height="18"
+                      rx="2" ry="2"/>
+                <line x1="16" y1="2" x2="16" y2="6"/>
+                <line x1="8" y1="2" x2="8" y2="6"/>
+                <line x1="3" y1="10" x2="21" y2="10"/>
+            </svg>
+            <p>No appointments scheduled</p>
+        </div>
+
+        <div th:each="apt : ${appointments}"
+             class="doctor-apt-card">
+            <div class="doctor-apt-top">
+                <div class="doctor-apt-title-row">
+                    <svg xmlns="http://www.w3.org/2000/svg"
+                         viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="4" width="18"
+                              height="18" rx="2" ry="2"/>
+                        <line x1="16" y1="2" x2="16" y2="6"/>
+                        <line x1="8" y1="2" x2="8" y2="6"/>
+                        <line x1="3" y1="10" x2="21" y2="10"/>
+                    </svg>
+                    <h3 class="doctor-apt-title"
+                        th:text="${apt.title}">
+                    </h3>
+                    <span class="doctor-badge"
+                          th:classappend="${apt.status.name() == 'SCHEDULED'} ? ' scheduled' : (${apt.status.name() == 'COMPLETED'} ? ' completed' : ' cancelled')"
+                          th:text="${apt.status.name().toLowerCase()}">
+                    </span>
+                </div>
+            </div>
+
+            <div class="doctor-apt-grid">
+                <div>
+                    <p class="doctor-apt-label">Patient</p>
+                    <p class="doctor-apt-value"
+                       th:text="${apt.patient != null}
+         			   ? ${apt.patient.firstName} + ' ' 
+         			   + ${apt.patient.lastName}
+         			   : 'Patient Deleted'">
+                    </p>
+                </div>
+                <div>
+                    <p class="doctor-apt-label">Doctor</p>
+                    <p class="doctor-apt-value"
+                       th:text="'Dr. '
+                                + ${apt.doctor.fullName}">
+                    </p>
+                </div>
+                <div>
+                    <p class="doctor-apt-label">Date</p>
+                    <p class="doctor-apt-value"
+                       th:text="${apt.appointmentDate}">
+                    </p>
+                </div>
+                <div>
+                    <p class="doctor-apt-label">Time</p>
+                    <p class="doctor-apt-value"
+                       th:text="${apt.appointmentTime}">
+                    </p>
+                </div>
+            </div>
+
+            <div th:if="${apt.notes != null
+                         and !apt.notes.isEmpty()}"
+                 class="doctor-apt-notes">
+                <p th:text="${apt.notes}"></p>
+            </div>
+        </div>
+
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>All Patients - HMS</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/doctor.css}">
+</head>
+<body>
+
+    <div th:replace="~{doctor/fragments/navbar :: navbar}"></div>
+
+    <div class="doctor-main">
+
+        <div class="doctor-page-header">
+            <div>
+                <h1 class="doctor-page-title">
+                    All Patients
+                </h1>
+                <p class="doctor-page-subtitle"
+                   th:text="'Showing '
+                            + ${patients.size()}
+                            + ' admitted patient(s)'">
+                </p>
+            </div>
+        </div>
+
+        <div th:if="${patients.empty}"
+             class="doctor-empty">
+            <svg xmlns="http://www.w3.org/2000/svg"
+                 viewBox="0 0 24 24" fill="none"
+                 stroke="currentColor" stroke-width="2">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8
+                         a4 4 0 0 0-4 4v2"/>
+                <circle cx="12" cy="7" r="4"/>
+            </svg>
+            <p>No patients admitted yet</p>
+        </div>
+
+        <div th:each="patient : ${patients}"
+             class="doctor-patient-card">
+            <div class="doctor-patient-info">
+                <p class="doctor-patient-name"
+                   th:text="${patient.firstName}
+                            + ' '
+                            + ${patient.lastName}">
+                </p>
+                <p class="doctor-patient-mrn"
+                   th:text="'MRN: '
+                            + ${patient.patientCode}">
+                </p>
+                <div class="doctor-patient-details">
+                    <span class="doctor-patient-detail">
+                        Age:
+                        <span th:text="${patient.age}
+                                       + ' years'">
+                        </span>
+                    </span>
+                    <span class="doctor-patient-detail">
+                        <span th:text="${patient.gender}">
+                        </span>
+                    </span>
+                    <span class="doctor-patient-detail"
+                          th:if="${patient.ward != null}">
+                        <span th:text="${patient.ward.wardName}">
+                        </span>
+                    </span>
+                    <span class="doctor-patient-detail"
+                          th:if="${patient.team != null}">
+                        <span th:text="${patient.team.teamName}">
+                        </span>
+                    </span>
+                </div>
+                <p class="doctor-patient-diagnosis">
+                    Diagnosis:
+                    <strong th:text="${patient.diagnosis}">
+                    </strong>
+                    &nbsp;|&nbsp; Admitted:
+                    <strong th:text="${patient.admissionDate}">
+                    </strong>
+                </p>
+            </div>
+            <div>
+                <a th:href="@{/doctor/patients/{id}(id=${patient.id})}"
+   					class="doctor-btn-blue"
+   					style="padding:7px 14px;font-size:0.8rem">
+    				<svg xmlns="http://www.w3.org/2000/svg"
+         			viewBox="0 0 24 24" fill="none"
+         			stroke="currentColor" stroke-width="2">
+        			<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+        			<circle cx="12" cy="12" r="3"/>
+    				</svg>
+    				View Details
+				</a>
+            </div>
+        </div>
+
+    </div>
+
+</body>
+</html>

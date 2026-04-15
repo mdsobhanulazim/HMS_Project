@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patient Details - Hospital Management System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+</head>
+<body>
+
+    <!-- Include Navbar Fragment -->
+    <div th:replace="~{admin/fragments/navbar :: navbar}"></div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+
+        <!-- Back Button -->
+        <a th:href="@{/admin/patients}" class="back-link">
+            <svg xmlns="http://www.w3.org/2000/svg"
+                 viewBox="0 0 24 24" fill="none"
+                 stroke="currentColor" stroke-width="2">
+                <polyline points="15 18 9 12 15 6"/>
+            </svg>
+            Back to Patient List
+        </a>
+
+        <!-- Success Message -->
+        <div th:if="${success}" class="alert alert-success">
+            <svg xmlns="http://www.w3.org/2000/svg"
+                 viewBox="0 0 24 24" fill="none"
+                 stroke="currentColor" stroke-width="2">
+                <polyline points="20 6 9 17 4 12"/>
+            </svg>
+            <span th:text="${success}"></span>
+        </div>
+
+        <!-- Error Message -->
+        <div th:if="${error}" class="alert alert-error">
+            <svg xmlns="http://www.w3.org/2000/svg"
+                 viewBox="0 0 24 24" fill="none"
+                 stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/>
+                <line x1="12" y1="8" x2="12" y2="12"/>
+                <line x1="12" y1="16" x2="12.01" y2="16"/>
+            </svg>
+            <span th:text="${error}"></span>
+        </div>
+
+        <!-- Patient Details Card -->
+        <div class="details-card">
+
+            <!-- Patient Name and Action Buttons -->
+            <div class="details-header">
+                <h2 class="details-name"
+                    th:text="${patient.firstName}
+                             + ' ' + ${patient.lastName}">
+                    Patient Name
+                </h2>
+                <div class="details-actions">
+
+                    <!-- Update Button -->
+                    <a th:href="@{/admin/patients/{id}/update
+                               (id=${patient.id})}"
+                       class="btn-update">
+                        <svg xmlns="http://www.w3.org/2000/svg"
+                             viewBox="0 0 24 24" fill="none"
+                             stroke="currentColor" stroke-width="2">
+                            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+                            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                        </svg>
+                        Update
+                    </a>
+
+                    <!-- Transfer Button -->
+                    <button onclick="toggleTransfer()"
+                            class="btn-transfer"
+                            id="transferBtn">
+                        <svg xmlns="http://www.w3.org/2000/svg"
+                             viewBox="0 0 24 24" fill="none"
+                             stroke="currentColor" stroke-width="2">
+                            <polyline points="17 1 21 5 17 9"/>
+                            <path d="M3 11V9a4 4 0 0 1 4-4h14"/>
+                            <polyline points="7 23 3 19 7 15"/>
+                            <path d="M21 13v2a4 4 0 0 1-4 4H3"/>
+                        </svg>
+                        Transfer
+                    </button>
+
+                    <!-- Discharge Button -->
+                    <button onclick="showDischargeModal()"
+                            class="btn-discharge">
+                        <svg xmlns="http://www.w3.org/2000/svg"
+                             viewBox="0 0 24 24" fill="none"
+                             stroke="currentColor" stroke-width="2">
+                            <path d="M9 21H5a2 2 0 0 1-2-2V5
+                                     a2 2 0 0 1 2-2h4"/>
+                            <polyline points="16 17 21 12 16 7"/>
+                            <line x1="21" y1="12" x2="9" y2="12"/>
+                        </svg>
+                        Discharge
+                    </button>
+
+                </div>
+            </div>
+
+            <!-- Patient Info Grid -->
+            <div class="details-grid">
+                <div class="detail-box">
+                    <p class="detail-label">MRN</p>
+                    <p class="detail-value"
+                       th:text="${patient.patientCode}">
+                        PAT001
+                    </p>
+                </div>
+                <div class="detail-box">
+                    <p class="detail-label">Age / Gender</p>
+                    <p class="detail-value"
+                       th:text="${patient.age}
+                                + ' years / '
+                                + ${patient.gender}">
+                        0 / Gender
+                    </p>
+                </div>
+                <div class="detail-box">
+                    <p class="detail-label">Admission Date</p>
+                    <p class="detail-value"
+                       th:text="${patient.admissionDate}">
+                        Date
+                    </p>
+                </div>
+                <div class="detail-box">
+                    <p class="detail-label">Ward</p>
+                    <p class="detail-value"
+                       th:text="${patient.ward.wardName}">
+                        Ward Name
+                    </p>
+                </div>
+                <div class="detail-box">
+                    <p class="detail-label">Diagnosis</p>
+                    <p class="detail-value"
+                       th:text="${patient.diagnosis}">
+                        Diagnosis
+                    </p>
+                </div>
+                <div class="detail-box">
+                    <p class="detail-label">Status</p>
+                    <p class="detail-value status-admitted">
+                        ADMITTED
+                    </p>
+                </div>
+            </div>
+
+            <!-- Care Team Information -->
+            <div class="section-divider"></div>
+            <h3 class="section-heading">
+                <svg xmlns="http://www.w3.org/2000/svg"
+                     viewBox="0 0 24 24" fill="none"
+                     stroke="currentColor" stroke-width="2">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5
+                             a4 4 0 0 0-4 4v2"/>
+                    <circle cx="9" cy="7" r="4"/>
+                    <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                </svg>
+                Care Team Information
+            </h3>
+
+            <div class="care-team-grid">
+                <div class="care-team-box">
+                    <p class="detail-label">
+                        Responsible Consultant
+                    </p>
+                    <p class="detail-value"
+                       th:text="${patient.doctor != null}
+                                ? ${patient.doctor.fullName}
+                                : 'Not assigned'">
+                        Doctor Name
+                    </p>
+                </div>
+                <div class="care-team-box">
+                    <p class="detail-label">Assigned Team</p>
+                    <p class="detail-value"
+                       th:text="${patient.team.teamName}">
+                        Team Name
+                    </p>
+                    <p class="team-code"
+                       th:text="'Team Code: '
+                                + ${patient.team.teamCode}">
+                        Team Code
+                    </p>
+                </div>
+            </div>
+
+            <!-- Treating Doctors -->
+            <div class="section-divider"></div>
+            <h3 class="section-heading">
+                <svg xmlns="http://www.w3.org/2000/svg"
+                     viewBox="0 0 24 24" fill="none"
+                     stroke="currentColor" stroke-width="2">
+                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78
+                             0L12 5.67l-1.06-1.06a5.5 5.5 0
+                             0 0-7.78 7.78l1.06 1.06L12
+                             21.23l7.78-7.78 1.06-1.06a5.5
+                             5.5 0 0 0 0-7.78z"/>
+                </svg>
+                Treating Doctors
+            </h3>
+
+            <!-- No treatments yet -->
+            <div th:if="${treatments.empty}"
+                 class="no-treatments">
+                <p>No treatments recorded yet</p>
+            </div>
+
+            <!-- Treatment tags -->
+            <div class="treating-doctors"
+                 th:if="${!treatments.empty}">
+                <div class="doctor-tag"
+                     th:each="treatment : ${treatments}"
+                     th:if="${treatment.doctor != null}"
+                     th:classappend="${treatment.doctor.role.name()
+                                     == 'CONSULTANT'}
+                                     ? ' consultant' : ' junior'">
+                    <span th:text="${treatment.doctor.fullName}">
+                        Doctor Name
+                    </span>
+                    <span class="doctor-grade"
+                          th:text="${treatment.doctor.role.name()
+                                   == 'CONSULTANT'
+                                   ? 'Consultant'
+                                   : treatment.doctor.grade}">
+                        Grade
+                    </span>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Transfer Section -->
+        <!-- UPDATED - added doctor dropdown -->
+        <div id="transferSection"
+             class="transfer-section"
+             style="display:none">
+
+            <h3 class="transfer-title">Transfer Patient</h3>
+
+            <form th:action="@{/admin/patients/{id}/transfer
+                             (id=${patient.id})}"
+                  method="post">
+                <input type="hidden"
+                       th:name="${_csrf.parameterName}"
+                       th:value="${_csrf.token}"/>
+
+                <div class="transfer-grid">
+
+                    <!-- New Ward -->
+                    <div class="form-group">
+                        <label>New Ward *</label>
+                        <select name="newWardId"
+                                required
+                                onchange="checkTransferWardStatus()">
+                            <option value="">Select ward</option>
+                            <option
+                                th:each="ward : ${availableWards}"
+                                th:value="${ward.id}"
+                                th:text="${ward.wardName}">
+                            </option>
+                        </select>
+                        <p id="transferWardStatus"
+                           class="ward-status"></p>
+                    </div>
+
+                    <!-- New Team -->
+                    <!-- onchange loads doctors for selected team -->
+                    <div class="form-group">
+                        <label>New Team *</label>
+                        <select name="newTeamId"
+                                required
+                                onchange="loadTransferDoctors(this.value)">
+                            <option value="">Select team</option>
+                            <option
+                                th:each="team : ${teams}"
+                                th:value="${team.id}"
+                                th:text="${team.teamName}">
+                            </option>
+                        </select>
+                    </div>
+
+                    <!-- New Doctor -->
+                    <!-- Loads after team is selected -->
+                    <div class="form-group">
+                        <label>Responsible Doctor *</label>
+                        <select name="newDoctorId"
+                                id="transferDoctorSelect"
+                                required>
+                            <option value="">
+                                Select team first
+                            </option>
+                        </select>
+                    </div>
+
+                </div>
+
+                <div class="transfer-buttons">
+                    <button type="submit"
+                            class="btn-transfer"
+                            id="confirmTransferBtn">
+                        Confirm Transfer
+                    </button>
+                    <button type="button"
+                            onclick="toggleTransfer()"
+                            class="btn-secondary">
+                        Cancel
+                    </button>
+                </div>
+
+            </form>
+        </div>
+
+        <!-- Discharge Confirmation Modal -->
+        <div id="dischargeModal"
+             class="modal"
+             style="display:none">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>Discharge Patient</h3>
+                    <button onclick="hideDischargeModal()"
+                            class="modal-close">✕</button>
+                </div>
+                <p class="modal-warning">
+                    ⚠️ Are you sure you want to discharge
+                    <strong
+                        th:text="${patient.firstName}
+                                 + ' ' + ${patient.lastName}">
+                        Patient Name
+                    </strong>?
+                    <br/><br/>
+                    This will <strong>permanently remove</strong>
+                    all records related to this patient from
+                    the system. This action cannot be undone!
+                </p>
+                <form th:action="@{/admin/patients/{id}/discharge
+                                 (id=${patient.id})}"
+                      method="post">
+                    <input type="hidden"
+                           th:name="${_csrf.parameterName}"
+                           th:value="${_csrf.token}"/>
+                    <div class="modal-buttons">
+                        <button type="submit"
+                                class="btn-discharge">
+                            Yes, Discharge
+                        </button>
+                        <button type="button"
+                                onclick="hideDischargeModal()"
+                                class="btn-secondary">
+                            Cancel
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Toggle transfer section inline below patient card
+        function toggleTransfer() {
+            const section =
+                document.getElementById('transferSection');
+            const isHidden =
+                section.style.display === 'none';
+            section.style.display =
+                isHidden ? 'block' : 'none';
+        }
+
+        // Load doctors when team is selected in transfer
+        function loadTransferDoctors(teamId) {
+            const doctorSelect =
+                document.getElementById('transferDoctorSelect');
+
+            // Reset doctor dropdown
+            doctorSelect.innerHTML =
+                '<option value="">Loading...</option>';
+
+            if (!teamId) {
+                doctorSelect.innerHTML =
+                    '<option value="">Select team first</option>';
+                return;
+            }
+
+            fetch(`/admin/patients/doctors-by-team/${teamId}`)
+                .then(r => r.json())
+                .then(doctors => {
+                    doctorSelect.innerHTML =
+                        '<option value="">Select doctor</option>';
+                    doctors.forEach(doc => {
+                        const role = doc.role === 'CONSULTANT'
+                            ? 'Consultant'
+                            : doc.grade;
+                        doctorSelect.innerHTML +=
+                            `<option value="${doc.id}">
+                                ${doc.fullName} (${role})
+                            </option>`;
+                    });
+                })
+                .catch(() => {
+                    doctorSelect.innerHTML =
+                        '<option value="">Failed to load</option>';
+                });
+        }
+
+        // Check ward capacity for transfer
+        function checkTransferWardStatus() {
+            const wardId = document.querySelector(
+                '#transferSection select[name="newWardId"]'
+            ).value;
+            const status =
+                document.getElementById('transferWardStatus');
+            const confirmBtn =
+                document.getElementById('confirmTransferBtn');
+
+            if (!wardId) return;
+
+            fetch(`/admin/patients/ward-status/${wardId}`)
+                .then(r => r.text())
+                .then(text => {
+                    status.textContent = text;
+                    if (text === 'FULL') {
+                        status.className =
+                            'ward-status ward-full';
+                        confirmBtn.disabled = true;
+                        confirmBtn.style.opacity = '0.5';
+                    } else {
+                        status.className =
+                            'ward-status ward-available';
+                        confirmBtn.disabled = false;
+                        confirmBtn.style.opacity = '1';
+                    }
+                });
+        }
+
+        // Show discharge confirmation modal
+        function showDischargeModal() {
+            document.getElementById('dischargeModal')
+                .style.display = 'flex';
+        }
+
+        // Hide discharge confirmation modal
+        function hideDischargeModal() {
+            document.getElementById('dischargeModal')
+                .style.display = 'none';
+        }
+    </script>
+
+</body>
+</html>
